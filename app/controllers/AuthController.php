@@ -47,6 +47,7 @@ class AuthController extends BaseController {
                 $_SESSION['user_name']   = $user->nombre;
                 $_SESSION['user_email']  = $user->email;
                 $_SESSION['user_avatar'] = $user->avatar ?? null;
+                $_SESSION['user_rol']    = $user->id_rol;
 
                 $this->jsonResponse([
                     'success' => true, 

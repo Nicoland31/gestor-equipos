@@ -35,7 +35,7 @@ class AuthModel {
 
 	public function buscar_por_mail($data)
 	{
-		$this->db->query("SELECT id, nombre, email, avatar, aes_decrypt(pass, 'keyword') AS pass 
+		$this->db->query("SELECT id, id_rol, nombre, email, avatar, aes_decrypt(pass, 'keyword') AS pass 
 							  FROM usuario
 							  WHERE usuario.email =:email
 							  AND deleted_at IS NULL");

@@ -48,6 +48,7 @@ class AuthController extends BaseController {
                 $_SESSION['user_email']  = $user->email;
                 $_SESSION['user_avatar'] = $user->avatar ?? null;
                 $_SESSION['user_rol']    = $user->id_rol;
+                $_SESSION['user_permisos'] = $this->authModel->permisos_por_rol($user->id_rol);
 
                 $this->jsonResponse([
                     'success' => true, 

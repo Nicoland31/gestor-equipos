@@ -62,6 +62,23 @@ class AuthModel {
 			return false;
 		}
 	}
+	    /* Devuelve la lista de códigos de permiso de un rol */
+    public function permisos_por_rol($id_rol)
+    {
+        $this->db->query("SELECT p.codigo
+                          FROM rol_permiso rp
+                          INNER JOIN permiso p ON p.id = rp.id_permiso
+                          WHERE rp.id_rol = :id_rol");
+        $this->db->bind('id_rol', $id_rol);
+        $filas = $this->db->registers();
+
+        $codigos = [];
+        foreach ($filas as $fila) {
+            $codigos[] = $fila->codigo;
+        }
+        return $codigos;
+    }
+
 
 	
 }

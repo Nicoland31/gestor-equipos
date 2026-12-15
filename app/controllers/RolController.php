@@ -11,6 +11,8 @@ class RolController extends BaseController
 
     public function index()
     {
+        $this->soloLider();
+
         $roles = $this->rolModel->listar();
 
         $this->jsonResponse([

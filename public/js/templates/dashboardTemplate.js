@@ -1,12 +1,8 @@
 export const dashboardTemplate = () => `
     <div id="dashboard" class="d-flex min-vh-100">
 
-        <!-- Menú -->
-        <aside id="dashboardMenu">
-            <!-- Aquí se renderizará el componente menú -->
-        </aside>
+        <aside id="dashboardMenu"></aside>
 
-        <!-- Contenido principal -->
         <div class="d-flex flex-column flex-grow-1">
 
             <!-- Topbar -->
@@ -34,10 +30,15 @@ export const dashboardTemplate = () => `
                         >
                             <span
                                 id="dashboardUserName"
-                               class="me-2 text-secondary small fw-bold"
+                                class="me-2 text-secondary small fw-bold"
                             >
                                 Usuario
                             </span>
+
+                            <span
+                                id="dashboardUserRol"
+                                class="badge text-bg-secondary me-2"
+                            ></span>
 
                             <img
                                 id="dashboardUserAvatar"
@@ -91,11 +92,11 @@ export const dashboardTemplate = () => `
                     <div class="d-flex align-items-center justify-content-between mb-4">
 
                         <div>
-                            <h1 class="h3 mb-0 fw-bold">
+                            <h1 id="dashboardTitulo" class="h3 mb-0 fw-bold">
                                 Tus tareas
                             </h1>
 
-                            <p class="text-muted small mb-0">
+                            <p id="dashboardSubtitulo" class="text-muted small mb-0">
                                 Gestión dinámica de actividades
                             </p>
                         </div>
@@ -110,6 +111,9 @@ export const dashboardTemplate = () => `
                         </button>
 
                     </div>
+
+                    <!-- Resumen por estado -->
+                    <div id="resumenTareas" class="row g-3 mb-4"></div>
 
                     <!-- Filtros -->
                     <div class="row mb-4">
@@ -153,7 +157,9 @@ export const dashboardTemplate = () => `
                                             <th class="ps-4">#</th>
                                             <th>Título</th>
                                             <th>Descripción</th>
-                                            <th>Fecha de Alta</th>
+                                            <th>Equipo</th>
+                                            <th>Asignado a</th>
+                                            <th>Prioridad</th>
                                             <th>Vencimiento</th>
                                             <th>Estado</th>
                                             <th class="text-center pe-4">
@@ -163,7 +169,6 @@ export const dashboardTemplate = () => `
                                     </thead>
 
                                     <tbody id="tablaTareasBody">
-                                        <!-- Las tareas se cargarán dinámicamente -->
                                     </tbody>
 
                                 </table>
@@ -171,6 +176,29 @@ export const dashboardTemplate = () => `
                             </div>
 
                         </div>
+
+                    </div>
+
+                    <!-- Equipos -->
+                    <div class="card shadow-sm border-0 mt-4">
+
+                        <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                            <h2 class="h5 mb-0 fw-bold">
+                                <i class="bi bi-people me-2"></i>
+                                Mis equipos
+                            </h2>
+
+                            <button
+                                id="btnNuevoEquipo"
+                                type="button"
+                                class="btn btn-outline-primary btn-sm d-none"
+                            >
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Nuevo equipo
+                            </button>
+                        </div>
+
+                        <div id="listaEquipos" class="card-body"></div>
 
                     </div>
 
@@ -185,4 +213,3 @@ export const dashboardTemplate = () => `
     <!-- Contenedor de componentes -->
     <div id="dashboardComponents"></div>
 `;
-

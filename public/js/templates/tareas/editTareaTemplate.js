@@ -100,6 +100,25 @@ export const editTareaTemplate = () => {
                                     </option>
                                 </select>
                             </div>
+                            
+                            <div class="mb-3">
+                                <label
+                                    for="tareaPrioridad"
+                                    class="form-label fw-semibold"
+                                >
+                                    Prioridad
+                                </label>
+
+                                <select
+                                    class="form-select"
+                                    id="tareaPrioridad"
+                                    name="prioridad"
+                                >
+                                    <option value="baja">Baja</option>
+                                    <option value="media">Media</option>
+                                    <option value="alta">Alta</option>
+                                </select>
+                            </div>
 
                         </div>
 

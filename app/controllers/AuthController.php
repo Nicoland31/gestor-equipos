@@ -13,10 +13,12 @@ class AuthController extends BaseController {
             $this->jsonResponse([
                 'success' => true,
                 'user' => [
-                    'id'     => $_SESSION['user_id'],
-                    'nombre' => $_SESSION['user_name'] ?? '',
-                    'email'  => $_SESSION['user_email'] ?? '',
-                    'avatar' => $_SESSION['user_avatar'] ?? null
+                    'id'       => $_SESSION['user_id'],
+                    'nombre'   => $_SESSION['user_name'] ?? '',
+                    'email'    => $_SESSION['user_email'] ?? '',
+                    'avatar'   => $_SESSION['user_avatar'] ?? null,
+                    'id_rol'   => $_SESSION['user_rol'] ?? null,
+                    'permisos' => $_SESSION['user_permisos'] ?? []
                 ]
             ]);
         } else {
@@ -24,45 +26,55 @@ class AuthController extends BaseController {
         }
     }
 
-    public function login() {
+        public function login() {
         $data = $this->getJsonBody();
 
         if (empty($data['email']) || empty($data['password'])) {
             $this->jsonResponse([
-                'success' => false, 
+                'success' => false,
                 'message' => 'Credenciales incompletas'
             ], 400);
         }
 
-        $user = $this->authModel->buscar_por_mail(['email' => $data['email']]);
+        $user      = $this->authModel->buscar_por_mail(['email' => $data['email']]);
+        $inputPass = trim((string) $data['password']);
+        $ok        = false;
 
-        // Si el usuario existe y recuperó la contraseña
-        if ($user && isset($user->pass)) {
-            // Limpiamos bytes nulos o espacios invisibles que deja AES_DECRYPT de MySQL
-            $dbPass = trim((string)$user->pass);
-            $inputPass = trim((string)$data['password']);
-
-            if ($dbPass === $inputPass) {
-                $_SESSION['user_id']     = $user->id;
-                $_SESSION['user_name']   = $user->nombre;
-                $_SESSION['user_email']  = $user->email;
-                $_SESSION['user_avatar'] = $user->avatar ?? null;
-                $_SESSION['user_rol']    = $user->id_rol;
-                $_SESSION['user_permisos'] = $this->authModel->permisos_por_rol($user->id_rol);
-
-                $this->jsonResponse([
-                    'success' => true, 
-                    'message' => 'Sesión iniciada correctamente',
-                    'user'    => $_SESSION
-                ]);
+        if ($user) {
+            if (!empty($user->pass_hash)) {
+                // Usuario ya migrado: se verifica contra el hash
+                $ok = password_verify($inputPass, $user->pass_hash);
+            } elseif (isset($user->pass)) {
+                // Usuario viejo (AES): se verifica y se migra a hash en este login
+                $ok = hash_equals(trim((string) $user->pass), $inputPass);
+                if ($ok) {
+                    $this->authModel->guardar_hash($user->id, $inputPass);
+                }
             }
         }
 
+        if ($ok) {
+            $_SESSION['user_id']       = $user->id;
+            $_SESSION['user_name']     = $user->nombre;
+            $_SESSION['user_email']    = $user->email;
+            $_SESSION['user_avatar']   = $user->avatar ?? null;
+            $_SESSION['user_rol']      = $user->id_rol;
+            $_SESSION['user_permisos'] = $this->authModel->permisos_por_rol($user->id_rol);
+
+            $this->jsonResponse([
+                'success' => true,
+                'message' => 'Sesión iniciada correctamente',
+                'user'    => $_SESSION
+            ]);
+        }
+
         $this->jsonResponse([
-            'success' => false, 
+            'success' => false,
             'message' => 'Email o contraseña incorrectos'
         ], 401);
     }
+
+
     public function register() {
         $data = !empty($_POST) ? $_POST : $this->getJsonBody();
 
@@ -166,7 +178,16 @@ class AuthController extends BaseController {
 
         $user = $this->authModel->buscar_por_mail(['email' => $email]);
 
-        if ($user && isset($user->pass) && $user->pass == $passActual) {
+        $claveOk = false;
+        if ($user) {
+            if (!empty($user->pass_hash)) {
+                $claveOk = password_verify(trim($passActual), $user->pass_hash);
+            } elseif (isset($user->pass)) {
+                $claveOk = hash_equals(trim((string) $user->pass), trim($passActual));
+            }
+        }
+
+        if ($claveOk) {
             $updated = $this->authModel->change_pass($passNueva, $email);
 
             if ($updated) {

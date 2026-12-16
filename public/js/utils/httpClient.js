@@ -6,7 +6,6 @@ export const httpClient = async (endpoint, options = {}) => {
     "Content-Type": "application/json",
   };
 
-  // Construcción de URL limpia
   const url = `${API_BASE_URL}${endpoint}`;
 
   const config = {
@@ -19,17 +18,25 @@ export const httpClient = async (endpoint, options = {}) => {
 
   try {
     const response = await fetch(url, config);
-
-    // Leer respuesta bruta como texto
     const rawText = await response.text();
-    console.log("Respuesta RAW del Servidor:", rawText);
 
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
+    let json = null;
+    try {
+      json = JSON.parse(rawText);
+    } catch (e) {
+      json = null;
     }
 
-    // Intentar convertir el texto a JSON
-    return JSON.parse(rawText);
+    if (!response.ok) {
+      const mensaje = json && (json.mensaje || json.message);
+      throw new Error(mensaje || `Error ${response.status}: ${response.statusText}`);
+    }
+
+    if (json === null) {
+      throw new Error("El servidor no devolvió un JSON válido");
+    }
+
+    return json;
   } catch (error) {
     console.error("HTTP Client Error:", error);
     throw error;
